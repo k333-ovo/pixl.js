@@ -82,7 +82,7 @@ jobs:
         set -eo pipefail
         cd fw
         export WORKFLOW_BRANCH_OR_TAG=develop_release
-        FW_VERSION="$FW_VERSION" make -j$(nproc) -C application pixljs RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=0 2>&1 | tee ../app-build-${{ matrix.board }}.log; exit ${PIPESTATUS[0]}
+        FW_VERSION="$FW_VERSION" make -j$(nproc) -C application pixljs RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1 2>&1 | tee ../app-build-${{ matrix.board }}.log; exit ${PIPESTATUS[0]}
 
     - name: Package firmware
       shell: bash
