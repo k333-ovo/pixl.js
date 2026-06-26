@@ -410,6 +410,8 @@ SRC_FILES := $(filter-out \
   $(PROJ_DIR)/app/player/scene/player_scene.c \
   $(PROJ_DIR)/app/player/scene/player_scene_file_browser.c \
   $(PROJ_DIR)/app/player/scene/player_scene_play.c \
+  $(PROJ_DIR)/app/game/port/tiny_tris/tiny_tris.c \
+  $(PROJ_DIR)/app/game/port/tiny_arkanoid/tiny_arkanoid.c \
 ,$(SRC_FILES))
 endif
 
@@ -648,7 +650,7 @@ CFLAGS += -DSOFTDEVICE_PRESENT
 CFLAGS += -DLV_LVGL_H_INCLUDE_SIMPLE 
 CFLAGS += -DBOARD_$(BOARD)
 ifeq ($(RELEASE_GAME), 1)
-CFLAGS += -DAPP_GAME_ENABLE
+CFLAGS += -DAPP_GAME_ENABLE -DAPP_GAME_SLIM=1
 endif
 ifneq ($(RELEASE), 1)
 CFLAGS += -DDEBUG
