@@ -412,6 +412,7 @@ SRC_FILES := $(filter-out \
   $(PROJ_DIR)/app/player/scene/player_scene_play.c \
   $(PROJ_DIR)/app/game/port/tiny_tris/tiny_tris.c \
   $(PROJ_DIR)/app/game/port/tiny_arkanoid/tiny_arkanoid.c \
+  $(PROJ_DIR)/app/game/port/tiny_invaders/tiny_invaders.c \
 ,$(SRC_FILES))
 endif
 

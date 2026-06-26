@@ -109,7 +109,7 @@ jobs:
           echo "## develop_release firmware (${{ matrix.board }}) v${FW_VERSION}"
           echo
           echo "Standard pixl.js **BOARD=${{ matrix.board }}** with three-way thumbwheel (not AmiiboTool/KEYPAD)."
-          echo "This build includes **Game**; **Video Player** is not enabled."
+          echo "This build includes **Game** (Lander only in slim release); **Video Player** is not enabled."
           echo "Download artifact **pixljs_fw_${{ matrix.board }}-v${FW_VERSION}** and flash **pixljs_all.hex** via wired method for first install."
           echo "OTA package: **pixjs_ota_v${FW_VERSION}.zip** (DFU application-version ${APP_VERSION})."
           echo "This is **not** the upstream main official release; same APP_VERSION as main 2.16.1 may block OTA from official packages."
