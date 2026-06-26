@@ -43,13 +43,12 @@ jobs:
       shell: bash
       run: |
         set -eo pipefail
+        # develop_release uses fixed semantic versioning (default 2.16.1).
+        # Bump only via workflow_dispatch fw_version input; push does not use tags.
         if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.fw_version }}" ]; then
           FW_VERSION="${{ inputs.fw_version }}"
         else
-          FW_VERSION="$(git describe --tags --abbrev=0 --match '2.16.*' 2>/dev/null || true)"
-          FW_VERSION="${FW_VERSION#v}"
-          FW_VERSION="${FW_VERSION%-amiibotool}"
-          FW_VERSION="${FW_VERSION:-2.16.1}"
+          FW_VERSION="2.16.1"
         fi
         if ! [[ "$FW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
           echo "Invalid firmware version: $FW_VERSION (expected major.minor.patch)" >&2
@@ -86,15 +85,14 @@ jobs:
         set -eo pipefail
         cd fw
         export WORKFLOW_BRANCH_OR_TAG=develop_release
-        FW_VERSION="$FW_VERSION" make -j$(nproc) -C application pixljs RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1 2>&1 | tee ../app-build-${{ matrix.board }}.log; exit ${PIPESTATUS[0]}
+        FW_VERSION="$FW_VERSION" make -j$(nproc) -C application pixljs RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} 2>&1 | tee ../app-build-${{ matrix.board }}.log; exit ${PIPESTATUS[0]}
 
     - name: Package firmware
       shell: bash
       run: |
         set -eo pipefail
         cd fw
-        make -C application full RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
-        make -C application ota RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
+        make -C application ota RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }}
 
     - name: Upload build log on failure
       if: failure()
@@ -113,7 +111,9 @@ jobs:
           echo "## develop_release firmware (${{ matrix.board }}) v${FW_VERSION}"
           echo
           echo "Standard pixl.js **BOARD=${{ matrix.board }}** with three-way thumbwheel (not AmiiboTool/KEYPAD)."
-          echo "This build includes **Game** (Lander + Invaders; slim release); **Video Player** is not enabled."
+          echo "**Game** and **Video Player** are not shown on the main menu (\`APP_GAME_ENABLE\` / \`APP_PLAYER_ENABLE\` commented in board headers)."
+          echo "Main menu: Amiibo, AmiiboDB, AmiiboLink, Chameleon, BLE, and Settings."
+          echo "Artifacts only (no GitHub Release page). Version **${FW_VERSION}** (APP_VERSION=${APP_VERSION}); bump via workflow_dispatch \`fw_version\`."
           echo "Download artifact **pixljs_fw_${{ matrix.board }}-v${FW_VERSION}** and flash **pixljs_all.hex** via wired method for first install."
           echo "OTA package: **pixjs_ota_v${FW_VERSION}.zip** (DFU application-version ${APP_VERSION})."
           echo "This is **not** the upstream main official release; same APP_VERSION as main 2.16.1 may block OTA from official packages."

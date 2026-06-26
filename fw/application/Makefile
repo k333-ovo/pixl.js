@@ -13,7 +13,6 @@ RELEASE ?= 1
 BOARD ?= OLED
 FW_TOP_SYMBOLS ?= 20
 FW_TOP_OBJECTS ?= 20
-RELEASE_GAME ?= 0
 
 $(OUTPUT_DIRECTORY)/pixljs.out: \
   LINKER_SCRIPT  := ../ld/application.ld
@@ -403,18 +402,6 @@ SRC_FILES += \
   $(U8G2_ROOT)/u8x8_u8toa.c \
   $(U8G2_ROOT)/u8x8_d_ssd1306_128x64_noname.c
 
-ifeq ($(RELEASE_GAME), 1)
-SRC_FILES := $(filter-out \
-  $(PROJ_DIR)/app/player/app_player.c \
-  $(PROJ_DIR)/app/player/view/player_view.c \
-  $(PROJ_DIR)/app/player/scene/player_scene.c \
-  $(PROJ_DIR)/app/player/scene/player_scene_file_browser.c \
-  $(PROJ_DIR)/app/player/scene/player_scene_play.c \
-  $(PROJ_DIR)/app/game/port/tiny_tris/tiny_tris.c \
-  $(PROJ_DIR)/app/game/port/tiny_arkanoid/tiny_arkanoid.c \
-,$(SRC_FILES))
-endif
-
 # Include folders common to all targets
 INC_FOLDERS += \
   $(SDK_ROOT)/components/nfc/ndef/generic/message \
@@ -649,18 +636,13 @@ CFLAGS += -DS112
 CFLAGS += -DSOFTDEVICE_PRESENT
 CFLAGS += -DLV_LVGL_H_INCLUDE_SIMPLE 
 CFLAGS += -DBOARD_$(BOARD)
-ifeq ($(RELEASE_GAME), 1)
-CFLAGS += -DAPP_GAME_ENABLE -DAPP_GAME_SLIM=1
-endif
 ifneq ($(RELEASE), 1)
 CFLAGS += -DDEBUG
 CFLAGS += -DEBUG_NRF
 #CFLAGS += -DU8G2_USE_LARGE_FONTS
 else
 CFLAGS += -DNDEBUG
-ifneq ($(RELEASE_GAME), 1)
 CFLAGS += -DU8G2_USE_LARGE_FONTS
-endif
 endif
 CFLAGS += -DMBEDTLS_CONFIG_FILE=\"nrf_crypto_mbedtls_config.h\"
 CFLAGS += -DM_USE_THREAD_BACKEND=0
