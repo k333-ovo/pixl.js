@@ -61,15 +61,29 @@ jobs:
       run: |
         set -eo pipefail
         cd fw
-        FW_VERSION="$FW_VERSION" make -C application version RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }}
-        if [ "${{ matrix.board }}" = "LCD" ]; then
-          make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }}
-        else
-          make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }} OLED_TYPE=sh1106
+        export WORKFLOW_BRANCH_OR_TAG=develop_release
+        {
+          FW_VERSION="$FW_VERSION" make -C application version RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }}
+          if [ "${{ matrix.board }}" = "LCD" ]; then
+            make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }}
+          else
+            make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }} OLED_TYPE=sh1106
+          fi
+          FW_VERSION="$FW_VERSION" make -j$(nproc) -C application pixljs RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
+          make -C application full RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
+          make -C application ota RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
+        } 2>&1 | tee ../build-${{ matrix.board }}.log
+
+    - name: Show build log on failure
+      if: failure()
+      shell: bash
+      run: |
+        if [ -f "build-${{ matrix.board }}.log" ]; then
+          echo "## Build log (${{ matrix.board }})" >> "${GITHUB_STEP_SUMMARY}"
+          echo '```' >> "${GITHUB_STEP_SUMMARY}"
+          tail -n 80 "build-${{ matrix.board }}.log" >> "${GITHUB_STEP_SUMMARY}"
+          echo '```' >> "${GITHUB_STEP_SUMMARY}"
         fi
-        make -j$(nproc) app RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
-        make -C application full RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
-        make -C application ota RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
 
     - name: Develop release build note
       run: |
