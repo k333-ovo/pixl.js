@@ -738,7 +738,6 @@ include $(TEMPLATE_PATH)/Makefile.common
 $(foreach target, $(TARGETS), $(call define_target, $(target)))
 
 pixljs: version
-all: version pixljs
 
 .PHONY: flash flash_softdevice erase
 .PHONY: size_report size_report_files

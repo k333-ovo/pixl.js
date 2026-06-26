@@ -5,7 +5,7 @@ GROUP(-lgcc -lc -lnosys)
 
 MEMORY
 {
-  FLASH (rx) : ORIGIN = 0x19000, LENGTH = 0x5E000
+  FLASH (rx) : ORIGIN = 0x19000, LENGTH = 0x5D000
   RAM (rwx) :  ORIGIN = 0x20003600, LENGTH = 0xCA00
   /* Put a noinit region at RAM  */
   NOINIT (rwx) : ORIGIN = 0x20002bd0, LENGTH = 0xA30
