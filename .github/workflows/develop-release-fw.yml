@@ -56,34 +56,50 @@ jobs:
         echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
         echo "Resolved firmware version: $FW_VERSION (APP_VERSION=$APP_VERSION)"
 
-    - name: build firmware
+    - name: Generate version header
       shell: bash
       run: |
         set -eo pipefail
         cd fw
         export WORKFLOW_BRANCH_OR_TAG=develop_release
-        {
-          FW_VERSION="$FW_VERSION" make -C application version RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }}
-          if [ "${{ matrix.board }}" = "LCD" ]; then
-            make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }}
-          else
-            make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }} OLED_TYPE=sh1106
-          fi
-          FW_VERSION="$FW_VERSION" make -j$(nproc) -C application pixljs RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
-          make -C application full RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
-          make -C application ota RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
-        } 2>&1 | tee ../build-${{ matrix.board }}.log
+        FW_VERSION="$FW_VERSION" make -C application version RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }}
 
-    - name: Show build log on failure
-      if: failure()
+    - name: Build bootloader
       shell: bash
       run: |
-        if [ -f "build-${{ matrix.board }}.log" ]; then
-          echo "## Build log (${{ matrix.board }})" >> "${GITHUB_STEP_SUMMARY}"
-          echo '```' >> "${GITHUB_STEP_SUMMARY}"
-          tail -n 80 "build-${{ matrix.board }}.log" >> "${GITHUB_STEP_SUMMARY}"
-          echo '```' >> "${GITHUB_STEP_SUMMARY}"
+        set -eo pipefail
+        cd fw
+        if [ "${{ matrix.board }}" = "LCD" ]; then
+          make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }}
+        else
+          make -j$(nproc) bl RELEASE=1 BOARD=${{ matrix.board }} OLED_TYPE=sh1106
         fi
+
+    - name: Build application
+      shell: bash
+      run: |
+        set -eo pipefail
+        cd fw
+        export WORKFLOW_BRANCH_OR_TAG=develop_release
+        FW_VERSION="$FW_VERSION" make -j$(nproc) -C application pixljs RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
+
+    - name: Package firmware
+      shell: bash
+      run: |
+        set -eo pipefail
+        cd fw
+        make -C application full RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
+        make -C application ota RELEASE=1 APP_VERSION="$APP_VERSION" BOARD=${{ matrix.board }} RELEASE_GAME=1
+
+    - name: Upload build log on failure
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: develop-release-build-log-${{ matrix.board }}-${{ github.run_id }}
+        if-no-files-found: ignore
+        path: |
+          fw/_build/*.txt
+          fw/_build/*.map
 
     - name: Develop release build note
       run: |
