@@ -10,9 +10,9 @@
 #include "nrf_log.h"
 #include "nrf_log_ctrl.h"
 
+#include "tiny_invaders.h"
 #include "tiny_lander.h"
 #ifndef APP_GAME_SLIM
-#include "tiny_invaders.h"
 #include "tiny_arkanoid.h"
 #include "tiny_tris.h"
 #endif
@@ -52,8 +52,8 @@ static void game_scene_game_list_reload_folders(app_game_t *app) {
     mui_list_view_clear_items(app->p_list_view);
     mui_list_view_add_item(app->p_list_view, ICON_HOME, _T(MAIN_MENU), (void *)-1);
     mui_list_view_add_item(app->p_list_view, ICON_FILE, _T(APP_GAME_TINY_LANDER), tiny_lander_run);
-#ifndef APP_GAME_SLIM
     mui_list_view_add_item(app->p_list_view, ICON_FILE, _T(APP_GAME_TINY_INVADERS) , tiny_invaders_run);
+#ifndef APP_GAME_SLIM
     mui_list_view_add_item(app->p_list_view, ICON_FILE, _T(APP_GAME_TINY_ARKANOID), tiny_arkanoid_run);
     mui_list_view_add_item(app->p_list_view, ICON_FILE, _T(APP_GAME_TINY_TRIS), tiny_tris_run);
 #endif
